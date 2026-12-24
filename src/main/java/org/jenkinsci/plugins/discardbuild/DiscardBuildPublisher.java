@@ -408,9 +408,8 @@ public class DiscardBuildPublisher extends Recorder {
     private boolean discardByStatus(Run<?, ?> history, Set<Result> resultSet, BuildListener listener)
             throws IOException {
         if (!resultSet.isEmpty() && resultSet.contains(history.getResult())) {
-            discardBuild(
+            return discardBuild(
                     history, "status %s is not to be kept".formatted(history.getResult()), listener); // $NON-NLS-1$
-            return true;
         } else {
             return false;
         }
@@ -422,11 +421,16 @@ public class DiscardBuildPublisher extends Recorder {
      * @param history  build history to discard
      * @param reason   reason to discard
      * @param listener build listener
+     * @return true if the build is discarded.
      * @throws IOException when deletion failed
      */
-    private void discardBuild(Run<?, ?> history, String reason, BuildListener listener) throws IOException {
+    private boolean discardBuild(Run<?, ?> history, String reason, BuildListener listener) throws IOException {
+        if (history.isKeepLog()) {
+            return false;
+        }
         listener.getLogger().printf("#%d is removed because %s%n", history.getNumber(), reason); // $NON-NLS-1$
         history.delete();
+        return true;
     }
 
     public String getDaysToKeep() {
