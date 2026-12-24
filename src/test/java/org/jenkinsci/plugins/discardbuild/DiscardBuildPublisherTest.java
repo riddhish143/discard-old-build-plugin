@@ -136,6 +136,30 @@ public class DiscardBuildPublisherTest extends TestCase {
         }
     }
 
+    public void testKeepMarkedBuildDuringNumberDiscard() throws Exception {
+        FreeStyleBuild protectedBuild = buildList.get(20);
+        doReturn("Marked to be kept").when(protectedBuild).getWhyKeepLog();
+        DiscardBuildPublisher publisher = getPublisher(
+                new DiscardBuildPublisher("", "", "10", "", false, false, false, false, false, "", "", "", true, false));
+
+        publisher.perform(build, launcher, listener);
+
+        verify(protectedBuild, never()).delete();
+        verify(buildList.get(19), times(1)).delete();
+    }
+
+    public void testKeepMarkedBuildDuringStatusDiscard() throws Exception {
+        FreeStyleBuild protectedBuild = buildList.get(20);
+        doReturn("Marked to be kept").when(protectedBuild).getWhyKeepLog();
+        DiscardBuildPublisher publisher = getPublisher(
+                new DiscardBuildPublisher("", "", "", "", true, false, false, true, false, "", "", "", true, false));
+
+        publisher.perform(build, launcher, listener);
+
+        verify(protectedBuild, never()).delete();
+        verify(buildList.get(17), times(1)).delete();
+    }
+
     public void testPerformNumAndStatus() throws Exception {
         DiscardBuildPublisher publisher = getPublisher(new DiscardBuildPublisher(
                 "", "", "5", "", false, false, true, false, false, // failure
